@@ -21,3 +21,6 @@ Personal AI agent skills
 * [shell-scripting](./shell-scripting)
   * Expert in Shell scripting with deep knowledge of shell programming and
     Linux system.
+* [packaging](./packaging)
+  * Manage RPM packaging source tree, resolves build failures, and creates,
+    manages, backports, or resolves conflicted patches.
