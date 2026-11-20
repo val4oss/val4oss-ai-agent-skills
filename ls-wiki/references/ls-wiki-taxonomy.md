@@ -39,30 +39,26 @@ summary:: Controlled tag vocabulary for the Logseq wiki.
 created:: YYYY-MM-DD
 updated:: YYYY-MM-DD
 
-# Tag Taxonomy
+- ## Rules
+  - Maximum 5 tags per page (excluding visibility tags)
+  - Lowercase and hyphens only: `my-tag` not `MyTag`
+  - Prefer broad over specific: `kubernetes` not `kubernetes-3488`
+  - Tags `visibility/public`, `visibility/internal`, `visibility/pii` are
+    reserved
 
-## Rules
-- Maximum 5 tags per page (excluding visibility tags)
-- Lowercase and hyphens only: `my-tag` not `MyTag`
-- Prefer broad over specific: `kubernetes` not `kubernetes-3488`
-- Tags `visibility/public`, `visibility/internal`, `visibility/pii` are
-  reserved
+- ## Canonical Tags
+  - | Tag | Usage |
+    |---|---|
+    | index | _index.md pages |
+    | wiki | Wiki meta pages |
+    | log | Log files |
+    | meta | Wiki configuration files |
 
-## Canonical Tags
-
-| Tag | Usage |
-|---|---|
-| index | _index.md pages |
-| wiki | Wiki meta pages |
-| log | Log files |
-| meta | Wiki configuration files |
-
-## Alias → Canonical
-
-| Alias | Canonical |
-|---|---|
-| k8s | kubernetes |
-| js | javascript |
+- ## Alias → Canonical
+  - | Alias | Canonical |
+    |---|---|
+    | k8s | kubernetes |
+    | js | javascript |
 ```
 
 ## Mode 1: Tag Audit

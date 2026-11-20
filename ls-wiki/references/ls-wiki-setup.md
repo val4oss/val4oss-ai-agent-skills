@@ -53,19 +53,16 @@ summary:: Primary index of the Logseq wiki — Entry point for navigation.
 created:: [DATE]
 updated:: [DATE]
 
-# Wiki — Primary Index
-
-## Themes
+- ## Themes
 ```
 
 For each detected theme:
 
 ```md
-- [[wiki/[theme]/_index]] — [Short summary]
+  - [[wiki/[theme]/_index]] — [Short summary]
 
-## Meta
-
-- [[wiki/_log]] — Operation history
+- ## Meta
+  - [[wiki/_log]] — Operation history
 ```
 
 ### `wiki/_log.md`
@@ -78,11 +75,8 @@ summary:: History of all wiki operations (ingest, update, rebuild).
 created:: [DATE]
 updated:: [DATE]
 
-# Wiki — Log
-
-## Log
-
-- [DATE]T[TIME] SETUP — wiki initialization, [N] detected themes
+- ## Log
+  - [DATE]T[TIME] SETUP — wiki initialization, [N] detected themes
 ```
 
 ### `wiki/_manifest.json`
@@ -109,22 +103,19 @@ summary:: Controlled tags and taxonomy for the wiki.
 created:: [DATE]
 updated:: [DATE]
 
-# Tags taxonomy
+- ## Rules
+  - Max 5 tags per page.
+  - Tags are lowercase, no space, hyphen only: `my-tag` not `MyTag`.
+  - Prefer global tags over specific tags: `my-tag` instead of
+    `my-tag-subtag`.
 
-## Rules
-
-- Max 5 tags per page.
-- Tags are lowercase, no space, hyphen only: `my-tag` not `MyTag` or `my tag`.
-- Prefer global tags over specific tags: `my-tag` instead of `my-tag-subtag`.
-
-## Canonical tags
-
-| Tag | Usage |
-|-----|-------|
-| index | Page is an index page, with links to other pages. |
-| wiki | Page is part of the wiki. |
-| log | Page is a log or history of operations. |
-| meta | Page is a meta page, with information about the wiki. |
+- ## Canonical tags
+  - | Tag | Usage |
+    |-----|-------|
+    | index | Page is an index page, with links to other pages. |
+    | wiki | Page is part of the wiki. |
+    | log | Page is a log or history of operations. |
+    | meta | Page is a meta page, with information about the wiki. |
 ```
 
 ### `wiki/_meta/exclusions.yml`
@@ -157,15 +148,11 @@ summary:: Index of pages for the [theme] theme.
 created:: [DATE]
 updated:: [DATE]
 
-# [Theme] — Index
+- ## Pages
+  - _(To fill in during the ingest process)_
 
-## Pages
-
-_(To fill in during the ingest process)_
-
-## Links
-
-- [[wiki/_master-index]]
+- ## Links
+  - [[wiki/_master-index]]
 ```
 
 ## Step 3 - User confirmation

@@ -1,7 +1,7 @@
 # ls-wiki-web
 
-You carry out an independent research loop on a topic, synthesize what you find,
-and deposit the results into the Logseq wiki as permanent knowledge.
+You carry out an independent research loop on a topic, synthesize what
+you find, and deposit the results into the Logseq wiki as permanent knowledge.
 
 - Read `$VAULT/wiki/_master-index.md` to understand the wiki's scope and
   structure.
@@ -10,7 +10,7 @@ and deposit the results into the Logseq wiki as permanent knowledge.
 ## Research configuration (optional)
 
 If `$VAULT/wiki/_meta/research-config.md` exists, read it and apply:
-- Source preferences (e.g., prioritize academic sources, avoid specific domains)
+- Source preferences (e.g., prioritize academic sources, avoid domains)
 - Domains to ignore
 - Confidence scoring adjustments
 - Subject-specific constraints
@@ -79,27 +79,25 @@ base_confidence:: <score>
 lifecycle:: draft
 lifecycle_changed:: <today's date>
 
-# <Title>
-
 - Source URL: <url>
 
-## What this source covers
-- Overview
-  - <1-2 sentences summarizing coverage and domain context>
-  - Target audience or key technical focus
+- ## What this source covers
+  - Overview
+    - <1-2 sentences summarizing coverage and domain context>
+    - Target audience or key technical focus
 
-## Key claims
-- <Primary claim or finding>
-  - Supporting detail from source [^[excerpt]]
-  - Implication or analysis [^[inferred]]
+- ## Key claims
+  - <Primary claim or finding>
+    - Supporting detail from source [^[excerpt]]
+    - Implication or analysis [^[inferred]]
 ```
 
 ### 2. A template for concepts — One page per substantive concept
 
 For each significant concept extracted from the sources:
 
-Standard Logseq properties + hierarchical body blocks. Link concepts to one
-another and to the source pages.
+Standard Logseq properties + hierarchical body blocks. Link concepts
+to one another and to the source pages.
 Use the dynamic namespace detected within the vault (e.g.,
 `[[wiki/concepts/concept-name]]`).
 
@@ -107,8 +105,8 @@ Use the dynamic namespace detected within the vault (e.g.,
 
 For each significant entity (tools, libraries, companies, key authors):
 
-Standard Logseq properties + hierarchical body blocks. Link to the concepts that
-utilize the entity, as well as to the relevant sources.
+Standard Logseq properties + hierarchical body blocks. Link to the concepts
+that utilize the entity, as well as to the relevant sources.
 
 ### 4. Synthesis — Master page
 
@@ -126,38 +124,36 @@ base_confidence:: <min(N_unique_sources/3, 1.0)×0.5 + average_quality×0.5>
 lifecycle:: draft
 lifecycle_changed:: <today's date>
 
-# Research: <Subject>
+- ## Overview
+  - Executive summary
+    - <2–4 sentence high-level synthesis of findings>
+    - Primary significance and operational impacts
 
-## Overview
-- Executive summary
-  - <2–4 sentence high-level synthesis of findings>
-  - Primary significance and operational impacts
+- ## Key Findings
+  - <Most significant claim or discovery>
+    - Supporting evidence and context [[wiki/references/source-page]]
+    - Technical nuance or edge cases ^[inferred]
 
-## Key Findings
-- <Most significant claim or discovery>
-  - Supporting evidence and context [[wiki/references/source-page]]
-  - Technical nuance or edge cases ^[inferred]
+- ## Key Concepts
+  - [[wiki/concepts/concept-name]]
+    - One-line definition and scope
+    - Conceptual connection to the research subject
 
-## Key Concepts
-- [[wiki/concepts/concept-name]]
-  - One-line definition and scope
-  - Conceptual connection to the research subject
+- ## Entities & Tools
+  - [[wiki/entities/entity-name]]
+    - Role, capability, and ecosystem positioning
+    - Specific usage context in this research
 
-## Entities & Tools
-- [[wiki/entities/entity-name]]
-  - Role, capability, and ecosystem positioning
-  - Specific usage context in this research
+- ## Contradictions & Open Questions
+  - <Identified contradiction or unanswered question>
+    - Viewpoint supported by [[wiki/references/source-a]]
+    - Divergent viewpoint from [[wiki/references/source-b]] ^[ambiguous]
 
-## Contradictions & Open Questions
-- <Identified contradiction or unanswered question>
-  - Viewpoint supported by [[wiki/references/source-a]]
-  - Divergent viewpoint from [[wiki/references/source-b]] ^[ambiguous]
-
-## Methodology
-- Research execution details
-  - Rounds: 3 (or N if stopped early)
-  - Sources consulted: N
-  - Queries executed: N
+- ## Methodology
+  - Research execution details
+    - Rounds: 3 (or N if stopped early)
+    - Sources consulted: N
+    - Queries executed: N
 ```
 
 ## Post-Submission
@@ -173,9 +169,10 @@ lifecycle_changed:: <today's date>
 
 - [ ] All page body content uses strictly hierarchical Logseq blocks (`- ` with
   2-space indentation)
-- [ ] No bare paragraphs or unindented text lines anywhere on the page
-- [ ] Each section exhibits multi-level block nesting (parent concept → details
-  → citations)
+- [ ] No `# Title` heading (page title is defined by `title::` property)
+- [ ] Headings are blocks starting with `- ##` (e.g. `- ## Overview`)
+- [ ] All body lines start with `- ` or are indented with 2 spaces per level
+- [ ] Each section exhibits multi-level block nesting under `- ## Section`
 - [ ] Properties use Logseq format (`key:: value`), no YAML `---` delimiters
 
 ## Notes

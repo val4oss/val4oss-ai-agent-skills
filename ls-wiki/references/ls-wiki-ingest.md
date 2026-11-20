@@ -153,11 +153,13 @@ pages per ingest. For each one:
 
 - If creating a new page:
   - Use the page template from the skill (Syntax section)
+  - Do NOT include a `# Page Title` header (title comes from `title::`)
   - Structure content strictly into hierarchical Logseq blocks (2-space indent
     per level):
-    - Every content line under a section starts with `- `
-    - Nest supporting details, facts, and annotations under parent claims
-    - Never write bare paragraphs or flat unnested bullet lists
+    - Section headings are blocks: `- ## Section`
+    - Subordinate content nests under headings: `  - Core claim`
+    - Supporting details nest under claims: `    - Factual detail`
+    - Never write bare paragraphs, bare `#` headers, or flat bullet lists
   - Place it in the directory for the appropriate theme
   - Add `[[wiki/theme/page]]` links to at least 2–3 existing pages
   - Include the source in the page’s `sources::` property
@@ -240,7 +242,8 @@ After the ingest process, verify the following:
   defined in the syntax section of the skill.
 - [ ] All properties follow Logseq syntax (key:: value; no YAML frontmatter)
 - [ ] Links use the `[[wiki/theme/page]]` format (full namespace)
-- [ ] No bare paragraphs: every line under a section heading starts with `- `
-  (or is indented under one)
+- [ ] No `# Title` heading (page title is defined by `title::` property)
+- [ ] Headings are blocks starting with `- ##` (e.g. `- ## Section`)
+- [ ] All body lines start with `- ` or are indented with 2 spaces per level
 - [ ] Hierarchy depth: each major section exhibits multi-level block nesting
-  with 2-space indentation (parent claim → child details → annotations)
+  under `- ## Section` with 2-space indentation

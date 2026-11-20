@@ -69,26 +69,29 @@ Configuration file in Extensible Data Notation: `$VAULT/logseq/config.edn`
   updated:: 2026-05-22
   relationships:: [[wiki/concepts/related-concept]] (extends), [[wiki/entities/related-entity]] (uses)
   
-  # [Title]
+  - ## [Section]
+    - Core statement or topic claim
+      - Context or factual detail directly from source
+        - Further refinement, annotation, or decision ^[inferred]
+        - Contradictory or ambiguous information ^[ambiguous]
   
-  ## [Section]
-  - Core statement or topic claim
-    - Context or factual detail directly from source
-      - Further refinement, annotation, or decision ^[inferred]
-      - Contradictory or ambiguous information ^[ambiguous]
-  
-  ## Links
-  - [[wiki/[theme]/_index]]
-  - [[wiki/[theme]/[linked-page]]]
+  - ## Links
+    - [[wiki/[theme]/_index]]
+    - [[wiki/[theme]/[linked-page]]]
   ```
 
 * Pages are written with blocks (Logseq outliner structure)
-  * Every content line MUST be a block starting with `- ` (no bare paragraphs)
-  * Indentation creates a hierarchy of blocks; use strictly 2 spaces per level
+  * Do NOT include a `# Page Title` header (title is defined by `title::` and
+    the file path)
+  * Headings are blocks themselves and MUST start with `- `:
+    e.g. `- ## Section`
+  * Every line after properties MUST start with `- ` (or be indented under a
+    block with strictly 2 spaces per level)
   * Never produce flat bullet lists; nest subordinate information:
-    * Level 1 (`- `): Core statement, entity, or claim
-    * Level 2 (`  - `): Context, facts, data points, or quotes
-    * Level 3 (`    - `): Annotations, provenance (`^[inferred]`), or
+    * Section (`- ## Section`): Section block heading
+    * Level 1 (`  - `): Core statement, entity, or claim
+    * Level 2 (`    - `): Context, facts, data points, or quotes
+    * Level 3 (`      - `): Annotations, provenance (`^[inferred]`), or
       cross-links
 * Links are created with `[[Page Name]]` or `[[Page Name#Block ID]]`
 * Assets are referenced with `![](assets/image.png)` or
@@ -96,12 +99,15 @@ Configuration file in Extensible Data Notation: `$VAULT/logseq/config.edn`
 
 ### Block Hierarchy & Indentation Rules
 
-Logseq is an outliner where blocks nest hierarchically. Unindented paragraphs or
-flat lists break navigation and graph relationships.
+Logseq is an outliner where blocks nest hierarchically. All lines after page
+properties must start with `- ` or 2-space indentation.
+Never use `# Page Title` headings, bare headings, or unindented paragraphs.
 
-#### ❌ Incorrect (Flat or Bare Paragraphs):
+#### ❌ Incorrect (Bare Headings, `# Title`, or Flat Lines):
 
 ```md
+# Architecture Document
+
 ## Architecture
 The system uses a distributed event bus for inter-service communication.
 - Uses Kafka for streaming
@@ -112,13 +118,13 @@ The system uses a distributed event bus for inter-service communication.
 #### ✅ Correct (Logseq Hierarchical Blocks):
 
 ```md
-## Architecture
-- Distributed event bus for inter-service communication
-  - Streaming backbone implemented with Kafka
-    - Configured for high throughput and at-least-once delivery
-    - Replaces previous RabbitMQ broker [[wiki/decisions/event-broker]]
-  - Performance characteristics
-    - Observed latency under 5ms ^[inferred]
+- ## Architecture
+  - Distributed event bus for inter-service communication
+    - Streaming backbone implemented with Kafka
+      - Configured for high throughput and at-least-once delivery
+      - Replaces previous RabbitMQ broker [[wiki/decisions/event-broker]]
+    - Performance characteristics
+      - Observed latency under 5ms ^[inferred]
 ```
 
 ### Tiering and Importance (`tier::`)
@@ -218,12 +224,11 @@ Lines with `- YYYY-MM-DDTHH:MM:SS - [skill-name] - [action]`
 * Example:
 
 ```md
-## Log
-
-- [YYYY-MM-DDTHH:MM:SS] SETUP — wiki initialization
-- [YYYY-MM-DDTHH:MM:SS] INGEST — N sources, M pages created
-- [YYYY-MM-DDTHH:MM:SS] UPDATE — N sources modified, M pages updated
-- [YYYY-MM-DDTHH:MM:SS] REBUILD — archive to wiki/_archive/YYYY_MM_DD/
+- ## Log
+  - [YYYY-MM-DDTHH:MM:SS] SETUP — wiki initialization
+  - [YYYY-MM-DDTHH:MM:SS] INGEST — N sources, M pages created
+  - [YYYY-MM-DDTHH:MM:SS] UPDATE — N sources modified, M pages updated
+  - [YYYY-MM-DDTHH:MM:SS] REBUILD — archive to wiki/_archive/YYYY_MM_DD/
 ```
 
 ## Skill actions
