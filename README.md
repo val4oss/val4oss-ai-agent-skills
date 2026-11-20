@@ -18,3 +18,6 @@ Personal AI agent skills
     /ls-wiki web search all infos on the systemd-oomd project
     /ls-wiki query what do we know about systemd-oomd
     ```
+* [shell-scripting](./shell-scripting)
+  * Expert in Shell scripting with deep knowledge of shell programming and
+    Linux system.
