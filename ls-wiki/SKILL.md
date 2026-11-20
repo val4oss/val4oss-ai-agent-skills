@@ -72,21 +72,54 @@ Configuration file in Extensible Data Notation: `$VAULT/logseq/config.edn`
   # [Title]
   
   ## [Section]
-  - Fact extracted directly from the source
-  - Decision or inference ^[inferred]
-  - Contradictory or ambiguous information ^[ambiguous]
+  - Core statement or topic claim
+    - Context or factual detail directly from source
+      - Further refinement, annotation, or decision ^[inferred]
+      - Contradictory or ambiguous information ^[ambiguous]
   
   ## Links
   - [[wiki/[theme]/_index]]
   - [[wiki/[theme]/[linked-page]]]
   ```
 
-* Pages are written with blocks
-  * A block is a line starting with `- `
-  * Indentation creates a hierarchy of blocks
+* Pages are written with blocks (Logseq outliner structure)
+  * Every content line MUST be a block starting with `- ` (no bare paragraphs)
+  * Indentation creates a hierarchy of blocks; use strictly 2 spaces per level
+  * Never produce flat bullet lists; nest subordinate information:
+    * Level 1 (`- `): Core statement, entity, or claim
+    * Level 2 (`  - `): Context, facts, data points, or quotes
+    * Level 3 (`    - `): Annotations, provenance (`^[inferred]`), or
+      cross-links
 * Links are created with `[[Page Name]]` or `[[Page Name#Block ID]]`
 * Assets are referenced with `![](assets/image.png)` or
   `![](assets/document.pdf)`
+
+### Block Hierarchy & Indentation Rules
+
+Logseq is an outliner where blocks nest hierarchically. Unindented paragraphs or
+flat lists break navigation and graph relationships.
+
+#### ❌ Incorrect (Flat or Bare Paragraphs):
+
+```md
+## Architecture
+The system uses a distributed event bus for inter-service communication.
+- Uses Kafka for streaming
+- High throughput
+- Contradicts old design ^[ambiguous]
+```
+
+#### ✅ Correct (Logseq Hierarchical Blocks):
+
+```md
+## Architecture
+- Distributed event bus for inter-service communication
+  - Streaming backbone implemented with Kafka
+    - Configured for high throughput and at-least-once delivery
+    - Replaces previous RabbitMQ broker [[wiki/decisions/event-broker]]
+  - Performance characteristics
+    - Observed latency under 5ms ^[inferred]
+```
 
 ### Tiering and Importance (`tier::`)
 

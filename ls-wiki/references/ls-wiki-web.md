@@ -81,22 +81,25 @@ lifecycle_changed:: <today's date>
 
 # <Title>
 
-URL: <url>
+- Source URL: <url>
 
 ## What this source covers
-<description>
+- Overview
+  - <1-2 sentences summarizing coverage and domain context>
+  - Target audience or key technical focus
 
 ## Key claims
-- <claim> [^[excerpt]]
-- <claim> [^[inferred]]
+- <Primary claim or finding>
+  - Supporting detail from source [^[excerpt]]
+  - Implication or analysis [^[inferred]]
 ```
 
 ### 2. A template for concepts — One page per substantive concept
 
 For each significant concept extracted from the sources:
 
-Standard Logseq properties + body content. Link concepts to one another and to
-the source pages.
+Standard Logseq properties + hierarchical body blocks. Link concepts to one
+another and to the source pages.
 Use the dynamic namespace detected within the vault (e.g.,
 `[[wiki/concepts/concept-name]]`).
 
@@ -104,8 +107,8 @@ Use the dynamic namespace detected within the vault (e.g.,
 
 For each significant entity (tools, libraries, companies, key authors):
 
-Standard Logseq properties. Link to the concepts that utilize the entity, as
-well as to the relevant sources.
+Standard Logseq properties + hierarchical body blocks. Link to the concepts that
+utilize the entity, as well as to the relevant sources.
 
 ### 4. Synthesis — Master page
 
@@ -126,24 +129,35 @@ lifecycle_changed:: <today's date>
 # Research: <Subject>
 
 ## Overview
-<2–4 sentence executive summary>
+- Executive summary
+  - <2–4 sentence high-level synthesis of findings>
+  - Primary significance and operational impacts
 
 ## Key Findings
-<List of the most significant claims, each with a citation [[source page]]>
+- <Most significant claim or discovery>
+  - Supporting evidence and context [[wiki/references/source-page]]
+  - Technical nuance or edge cases ^[inferred]
 
 ## Key Concepts
-<Links to created concept pages, with one-line descriptions>
+- [[wiki/concepts/concept-name]]
+  - One-line definition and scope
+  - Conceptual connection to the research subject
 
 ## Entities & Tools
-<Links to entity pages, with one-line descriptions>
+- [[wiki/entities/entity-name]]
+  - Role, capability, and ecosystem positioning
+  - Specific usage context in this research
 
 ## Contradictions & Open Questions
-<Areas where sources diverge or where research has reached its limits>
+- <Identified contradiction or unanswered question>
+  - Viewpoint supported by [[wiki/references/source-a]]
+  - Divergent viewpoint from [[wiki/references/source-b]] ^[ambiguous]
 
 ## Methodology
-- Rounds: 3 (or N if stopped early)
-- Sources consulted: N
-- Queries executed: N
+- Research execution details
+  - Rounds: 3 (or N if stopped early)
+  - Sources consulted: N
+  - Queries executed: N
 ```
 
 ## Post-Submission
@@ -154,6 +168,15 @@ lifecycle_changed:: <today's date>
 ```
 - [TIMESTAMP] RESEARCH subject="<subject>" rounds=N sources=N pages_created=N
 ```
+
+## Quality checklist
+
+- [ ] All page body content uses strictly hierarchical Logseq blocks (`- ` with
+  2-space indentation)
+- [ ] No bare paragraphs or unindented text lines anywhere on the page
+- [ ] Each section exhibits multi-level block nesting (parent concept → details
+  → citations)
+- [ ] Properties use Logseq format (`key:: value`), no YAML `---` delimiters
 
 ## Notes
 

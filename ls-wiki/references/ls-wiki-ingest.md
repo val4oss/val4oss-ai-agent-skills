@@ -153,12 +153,18 @@ pages per ingest. For each one:
 
 - If creating a new page:
   - Use the page template from the skill (Syntax section)
+  - Structure content strictly into hierarchical Logseq blocks (2-space indent
+    per level):
+    - Every content line under a section starts with `- `
+    - Nest supporting details, facts, and annotations under parent claims
+    - Never write bare paragraphs or flat unnested bullet lists
   - Place it in the directory for the appropriate theme
   - Add `[[wiki/theme/page]]` links to at least 2–3 existing pages
   - Include the source in the page’s `sources::` property
 - If updating an existing page:
   - Read the current page first
-  - Integrate the new information—do not simply append it
+  - Integrate new information into the existing block hierarchy—do not simply
+    append flat text
   - Update the `updated::` timestamp in the properties
   - Add the new source to the `sources::` list
   - Resolve any contradictions between existing and new information (note them
@@ -234,3 +240,7 @@ After the ingest process, verify the following:
   defined in the syntax section of the skill.
 - [ ] All properties follow Logseq syntax (key:: value; no YAML frontmatter)
 - [ ] Links use the `[[wiki/theme/page]]` format (full namespace)
+- [ ] No bare paragraphs: every line under a section heading starts with `- `
+  (or is indented under one)
+- [ ] Hierarchy depth: each major section exhibits multi-level block nesting
+  with 2-space indentation (parent claim → child details → annotations)
