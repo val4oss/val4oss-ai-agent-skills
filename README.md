@@ -7,3 +7,14 @@ Personal AI agent skills
 * [v4o-commit](./v4o-commit)
   * Create or update commits according to the actual changes, following
     conventions.
+* [logseq-wiki](./ls-wiki)
+  * Creates and manages a wiki knowledge base using Logseq architecture.
+  * Setting up the wiki based on the VAULT:
+
+    ```bash
+    /ls-wiki setup the witki fomr the vault in path/to/vault
+    /ls-wiki ingest sources
+    /ls-wiki refactor tags
+    /ls-wiki web search all infos on the systemd-oomd project
+    /ls-wiki query what do we know about systemd-oomd
+    ```
