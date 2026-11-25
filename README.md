@@ -12,7 +12,7 @@ Personal AI agent skills
   * Setting up the wiki based on the VAULT:
 
     ```bash
-    /ls-wiki setup the witki fomr the vault in path/to/vault
+    /ls-wiki set up the wiki from the vault in path/to/vault
     /ls-wiki ingest sources
     /ls-wiki refactor tags
     /ls-wiki web search all infos on the systemd-oomd project

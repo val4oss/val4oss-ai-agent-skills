@@ -3,7 +3,7 @@
 You carry out an independent research loop on a topic, synthesize what
 you find, and deposit the results into the Logseq wiki as permanent knowledge.
 
-- Read `$VAULT/wiki/_master-index.md` to understand the wiki's scope and
+- Read `$VAULT/wiki/wiki___index.md` to understand the wiki's scope and
   structure.
 - Confirm the research topic with the user if it is ambiguous. Then proceed.
 
@@ -65,19 +65,14 @@ syntax); do not use YAML frontmatter.
 
 ### 1. A `/references/` topic — One page per major source
 
-For each significant source (typically 4–8 pages):
+For each significant source (only the 3–5 most relevant; merge minor sources into the synthesis page):
 
 ```
-title:: <Source title>
-category:: references
+title:: wiki/references/<slug>
 tags:: <2–4 domain tags>
 sources:: <URL>
-created:: <ISO timestamp>
 updated:: <ISO timestamp>
 summary:: <1–2 sentences on what the source covers, ≤200 chars>
-base_confidence:: <score>
-lifecycle:: draft
-lifecycle_changed:: <today's date>
 
 - Source URL: <url>
 
@@ -99,7 +94,8 @@ For each significant concept extracted from the sources:
 Standard Logseq properties + hierarchical body blocks. Link concepts
 to one another and to the source pages.
 Use the dynamic namespace detected within the vault (e.g.,
-`[[wiki/concepts/concept-name]]`).
+`[[wiki/concepts/concept-name]]`). Each page is a flat file
+`wiki___<theme>___<slug>.md` (see `SKILL.md`).
 
 ### 3. A template for entities — Tools, organizations, people
 
@@ -113,16 +109,11 @@ that utilize the entity, as well as to the relevant sources.
 The primary output: a structured synthesis of everything discovered.
 
 ```
-title:: Research: <Subject>
-category:: synthesis
+title:: wiki/synthesis/<subject-slug>
 tags:: <3–5 domain tags>, research
 sources:: <list of URLs or page paths>
-created:: <ISO timestamp>
 updated:: <ISO timestamp>
 summary:: Research synthesis [N rounds] on <subject>. Covers <key findings in ≤200 chars>.
-base_confidence:: <min(N_unique_sources/3, 1.0)×0.5 + average_quality×0.5>
-lifecycle:: draft
-lifecycle_changed:: <today's date>
 
 - ## Overview
   - Executive summary
@@ -158,9 +149,9 @@ lifecycle_changed:: <today's date>
 
 ## Post-Submission
 
-1. Update `wiki/_master-index.md` — add all new pages
+1. Add all new pages to their theme index (`wiki___[theme]___index.md`)
 2. Update `wiki/_manifest.json` — add each URL as an ingested source
-3. Add to `wiki/_log.md`:
+3. Add to `wiki/wiki___log.md`:
 ```
 - [TIMESTAMP] RESEARCH subject="<subject>" rounds=N sources=N pages_created=N
 ```
@@ -169,7 +160,8 @@ lifecycle_changed:: <today's date>
 
 - [ ] All page body content uses strictly hierarchical Logseq blocks (`- ` with
   2-space indentation)
-- [ ] No `# Title` heading (page title is defined by `title::` property)
+- [ ] No `# Title` heading (page name is defined by `title::`)
+- [ ] `#` rule of `SKILL.md` respected (identifiers wrapped, none removed)
 - [ ] Headings are blocks starting with `- ##` (e.g. `- ## Overview`)
 - [ ] All body lines start with `- ` or are indented with 2 spaces per level
 - [ ] Each section exhibits multi-level block nesting under `- ## Section`

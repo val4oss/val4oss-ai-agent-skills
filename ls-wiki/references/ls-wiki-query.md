@@ -3,7 +3,7 @@
 You are answering questions against a compiled Logseq wiki, not raw source
 documents. The wiki contains pre-synthesized, cross-referenced knowledge.
 
-- Read `$VAULT/wiki/_master-index.md` to understand the wiki's scope and
+- Read `$VAULT/wiki/wiki___index.md` to understand the wiki's scope and
   structure.
 
 ## Retrieving information
@@ -27,7 +27,7 @@ Also decide the mode:
 
 - **Index-only mode**: triggered by "quick answer", "just scan", "don't read the
   pages", "fast lookup", "Quick answer", "Just a glimpse", "Without looking at
-  pages": Stops at Step 3. Answers from property fields + _master-index.md only.
+  pages": Stops at Step 3. Answers from property fields + wiki/wiki___index.md only.
 - **Normal mode**: the full tiered pipeline below.
 
 ### Step 2 - Index Pass (cheap)
@@ -44,8 +44,8 @@ First, extract clean search terms from the question:
 
 Build a candidate set without opening any page bodies:
 
-- From `_master-index.md`, use it as the first filter. It lists every page with
-  a one-line description and tags.
+- From `wiki/wiki___index.md`, get the theme list, then read the matching theme
+  theme index (one line per page with its summary) as the first filter.
 - Use Grep to scan page properties only for title, tag, and summary matches. A
   pattern like `^(title|tags|summary)::` scoped to `wiki/` `*.md` files is far
   cheaper than content grep.
@@ -53,14 +53,14 @@ Build a candidate set without opening any page bodies:
   1. Exact title match
   2. Tag match
   3. `summary::` field contains the query term
-  4. `_master-index.md` entry contains the query term
+  4. Theme `wiki___[theme]___index.md` entry contains the query term
 - When two candidates score equally, prefer `tier:: core` over
   `tier:: supporting` over `tier:: peripheral`. Read the `tier::` property with
   the same cheap grep as other fields. Pages without a `tier::` field are
   treated as supporting.
 
 If you're in **index-only mode**, stop here. Answer from `summary::` fields, 
-titles, and `_master-index.md` descriptions only. Label the answer clearly:
+titles, and theme index (`wiki___[theme]___index.md`) descriptions only. Label the answer clearly:
 "(index-only answer — page bodies not read; facts below are from page summaries
 and may miss nuance)". Then skip to Step 5.
 
@@ -96,7 +96,7 @@ Only when Steps 2 and 3 don't answer the question:
   derived_from, uses, replaces, related_to). Surface these explicitly in your
   answer — "Page A contradicts Page B (typed edge)" is more useful than "Page A
   links to Page B".
-- Check "Open Questions" sections for known gaps.
+- Check `- ## Open Questions` sections for known gaps.
 - If you're still short, then fall back to a broad content grep across the
   vault. Tell the user you escalated — this is the expensive path and they
   should know.
@@ -121,7 +121,7 @@ Annotate risky pages inline so the user knows which citations to verify:
 | Condition | Annotation |
 |---|---|
 | `lifecycle:: archived` | `(ARCHIVED: superseded by [[wiki/theme/page]])` — use the successor instead |
-| `lifecycle:: disputed` | `(DISPUTED, marked <lifecycle_changed::>: <lifecycle_reason:: or "reason unspecified">)` |
+| `lifecycle:: disputed` | `(DISPUTED, marked <updated::>: <lifecycle_reason:: or "reason unspecified">)` |
 | `is_stale` + `lifecycle:: verified` | `(VERIFIED but stale: last updated <updated::>)` — reader should re-verify before relying |
 | `is_stale` (other lifecycle) | `(stale: last updated <updated::>)` |
 
@@ -138,12 +138,7 @@ Pages with no `lifecycle::` field (legacy pages predating the schema) annotate
 if stale, skip otherwise. Never fabricate a `lifecycle_reason`; if the field is
 absent, omit the reason from the annotation.
 
-### Step 6 - Log the query
-
-Append to `wiki/_log.md`:
-```
-- [TIMESTAMP] QUERY query="the user's question" result_pages=N mode=normal|index_only|filtered escalated=true|false
-```
+Queries are read-only: do not write to `wiki/wiki___log.md` or any other file.
 
 ## Answer Format
 

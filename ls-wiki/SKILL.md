@@ -3,7 +3,7 @@ name: ls-wiki
 description: Creates and manages a wiki knowledge base using Logseq architecture. Invoked when the user needs to add and organize knowledge or research information from the knowledge base. Set up the wiki with `ls-wiki-setup`. Ingest sources with `ls-wiki-ingest`.
 metadata:
   author: val4oss
-  version: '1.0.0'
+  version: '1.1.0'
 ---
 
 # logseq-wiki
@@ -13,232 +13,161 @@ with LLMs. Instead of asking an LLM the same questions over and over, you
 compile knowledge once into interconnected pages and keep them current, where
 Logseq is the viewer and the LLM is the maintainer.
 
+This file is the single source of truth for the page format, manifest, log and
+output rules. The files in `references/` link here instead of repeating it.
+
 ## Vault
 
-`Vault` is the root directory of the Logseq knowledge base. It contains all the
-files and directories that make up the wiki. The vault is the main entry point
-for the Logseq application and is where all the content is stored.
-If not in memory, ask the user to provide the vault path, and store it in your
-memory.
+`Vault` is the root directory of the Logseq knowledge base. If not in memory,
+ask the user to provide the vault path, and store it in your memory.
 
-### Vault Tree Structure
-
-It is **FORBIDDEN** to modify or create files outside the `wiki/` directory. The
-vault structure is as follows:
+It is **FORBIDDEN** to modify or create files outside the `wiki/` directory.
 
 * pages/ — themes and projects (READ-ONLY)
 * journals/ — Daily user notes in format YYYY_MM_DD.md (READ-ONLY)
 * assets/ — images and PDFs referenced from markdown files (READ-ONLY)
+* logseq/config.edn — Logseq configuration (READ-ONLY)
 * wiki/ — wiki managed by AI agents (READ-WRITE)
-  * wiki/_master-index.md — global index
-  * wiki/_manifest.json — Ingested sources tracking
-  * wiki/_log.md — Operations history
-  * wiki/[theme]/_index.md — Index for the theme
-  * wiki/[theme]/[page].md — Wiki page
+  * wiki/wiki___index.md — themes only (one line per theme)
+  * wiki/_manifest.json — Ingested sources tracking (machine state)
+  * wiki/wiki___log.md — Short changelog of write operations
+  * wiki/wiki___taxonomy.md — Controlled tags
+  * wiki/_meta/exclusions.yml — Sources never ingested
+  * wiki/wiki___[theme]___index.md — Index of the pages of the theme
+  * wiki/wiki___[theme]___[page].md — Wiki page
 
-### Configuration
+All wiki pages are **flat files** directly in `wiki/` (no subfolders for pages).
+The Logseq namespace is encoded in the file name with `___` in place of `/`
+(Logseq's default `:file/name-format :triple-lowbar`): the file
+`wiki___theme___page.md` is the Logseq page `wiki/theme/page`.
 
-Configuration file in Extensible Data Notation: `$VAULT/logseq/config.edn`
-(READ-ONLY).
-  * Lines starting with `;; ` are comments
-  * `:key :value` are key-value pairs
+## Output rules (all actions)
 
-* `:preferred-workflow`: Workflow style, either `:now` for NOW/LATER or `:todo`
-  for TODO/DOING
+Be terse by default. The user should not have to read a wall of text.
 
-## Syntax
+* No narration of internal steps, no file dumps, no page contents.
+* Ingest/capture/web: print one line per source
+  (`<source> → N created, M updated`), then one total line.
+  List created file paths only when the user asks (`verbose`).
+* Query: print only the answer format defined in `ls-wiki-query.md`.
+* Print warnings and skipped files, never routine successes.
+* If the user says "verbose" or "detail", print the full list of touched files.
 
-* Files are pages and are written in Markdown format with a `.md` extension
-  * Filename format: the `/` becomes `___`, defining a visual folder/file
-    structure; there are no additional subfolders from known VAULT directories
-  * Journal filename format: `journals/YYYY_MM_DD.md`
-* Pages always start with properties (no `---` separator)
+## Page format
+
+* Files are Markdown pages (`.md`), named `wiki___[theme]___[slug].md` and
+  linked by their page name: `[[wiki/theme/slug]]`.
+* The slug is kebab-case, ASCII, max 50 characters, and never contains `___`.
+* `title::` MUST equal the page name (`wiki/theme/slug`), so the title, the file
+  name and the links all resolve to the same Logseq page. The human description
+  goes in `summary::`.
+* Pages start with properties (no `---` separator), one line each:
 
   ```md
-  title:: Page name
-  category:: theme-name
-  tags:: tag1, tag2, tag3
-  sources:: [[Page Source]], [[journals/2026_04_01]]
-  summary:: Summary of the page in one sentence (≤200 characters)
-  provenance:: extracted: 0.72, inferred: 0.25, ambiguous: 0.03
-  base_confidence:: 0.65
-  lifecycle:: draft
-  lifecycle_changed:: 2026-05-22
-  tier:: supporting
-  created:: 2026-05-22
+  title:: wiki/theme/page-slug
+  tags:: tag1, tag2
+  sources:: [[pages/source]], [[journals/2026_04_01]]
+  summary:: One sentence (≤200 characters)
   updated:: 2026-05-22
-  relationships:: [[wiki/concepts/related-concept]] (extends), [[wiki/entities/related-entity]] (uses)
-  
-  - ## [Section]
-    - Core statement or topic claim
-      - Context or factual detail directly from source
-        - Further refinement, annotation, or decision ^[inferred]
-        - Contradictory or ambiguous information ^[ambiguous]
-  
-  - ## Links
-    - [[wiki/[theme]/_index]]
-    - [[wiki/[theme]/[linked-page]]]
+
+  - ## Section
+    - Core claim
+      - Detail from the source
+        - Deduction ^[inferred]
+        - Conflicting information ^[ambiguous]
   ```
 
-* Pages are written with blocks (Logseq outliner structure)
-  * Do NOT include a `# Page Title` header (title is defined by `title::` and
-    the file path)
-  * Headings are blocks themselves and MUST start with `- `:
-    e.g. `- ## Section`
-  * Every line after properties MUST start with `- ` (or be indented under a
-    block with strictly 2 spaces per level)
-  * Never produce flat bullet lists; nest subordinate information:
-    * Section (`- ## Section`): Section block heading
-    * Level 1 (`  - `): Core statement, entity, or claim
-    * Level 2 (`    - `): Context, facts, data points, or quotes
-    * Level 3 (`      - `): Annotations, provenance (`^[inferred]`), or
-      cross-links
-* Links are created with `[[Page Name]]` or `[[Page Name#Block ID]]`
-* Assets are referenced with `![](assets/image.png)` or
-  `![](assets/document.pdf)`
+  Required: `title`, `tags`, `sources`, `summary`, `updated`.
+  Optional, only when meaningful:
+  * `confidence:: high|medium|low` — only if not obvious from the sources
+  * `lifecycle:: reviewed|verified|disputed|archived` — omit for drafts. For
+    archived pages add `superseded_by:: [[wiki/theme/new-page]]`; for disputed
+    pages add `lifecycle_reason:: ...`
+  * `relationships:: [[wiki/x/y]] (extends)` — typed edges, only when the source
+    makes the type clear. Types: `extends`, `implements`, `contradicts`,
+    `derived_from`, `uses`, `replaces`, `related_to`.
+  * `tier:: core|supporting|peripheral` — set by a lint pass from link counts
+    (core ≥ 5 links, peripheral ≤ 1), never at creation.
 
-### Block Hierarchy & Indentation Rules
+* Body rules (Logseq outliner):
+  * No `# Page Title` header.
+  * Every line after the properties starts with `- `, nested with exactly
+    2 spaces per level. Headings are blocks: `- ## Section`.
+  * Nest only when it adds structure; a simple fact does not need 3 levels.
+  * No `## Links` section: put `[[wiki/theme/page]]` links inline where relevant.
+* **`#` rule (critical).** Logseq creates a tag page for any `#text`, including
+  inside a word (`bsc#1268430`, `PR#10`), which pollutes the graph. Every
+  token that contains a `#` followed by text MUST be wrapped in backticks, which
+  prevents the tag. Write exactly one backtick at each end, as in:
 
-Logseq is an outliner where blocks nest hierarchically. All lines after page
-properties must start with `- ` or 2-space indentation.
-Never use `# Page Title` headings, bare headings, or unindented paragraphs.
+  ```md
+  - Fixed in `bsc#1268430`, see `PR#10` and `#1234`
+  ```
 
-#### ❌ Incorrect (Bare Headings, `# Title`, or Flat Lines):
-
-```md
-# Architecture Document
-
-## Architecture
-The system uses a distributed event bus for inter-service communication.
-- Uses Kafka for streaming
-- High throughput
-- Contradicts old design ^[ambiguous]
-```
-
-#### ✅ Correct (Logseq Hierarchical Blocks):
-
-```md
-- ## Architecture
-  - Distributed event bus for inter-service communication
-    - Streaming backbone implemented with Kafka
-      - Configured for high throughput and at-least-once delivery
-      - Replaces previous RabbitMQ broker [[wiki/decisions/event-broker]]
-    - Performance characteristics
-      - Observed latency under 5ms ^[inferred]
-```
-
-### Tiering and Importance (`tier::`)
-
-Controls the update priority during an ingest or research operation:
-* `core`: Central pages with high connectivity (>= 5 links), always updated,
-  priority in research.
-* `supporting`: Standard pages, updated if sources provide new information.
-* `peripheral`: Low connectivity pages (<= 1 link), ignored and skipped if low
-  on tokens.
-
-### Confidence and Lifecycle (`base_confidence::` and `lifecycle::`)
-
-* `base_confidence::`: Automatically computed at write time:
-  `base_confidence = source_count_score * 0.5 + source_quality_score * 0.5`
-  * `source_count_score = min(N / 3, 1.0)`
-  * `source_quality_score = avg(quality of each source)`
- 
-  Quality of sources:
-
-  * `paper` (arXiv, conf): 1.0
-  * `official` (vendor docs, .gov): 0.9
-  * `documentation` (high-quality third-party docs): 0.85
-  * `book`: 0.8
-  * `repository` (READMEs, codebases): 0.75
-  * `blog`: 0.55
-  * `session_transcript`: 0.5
-  * `forum` (StackOverflow, HN, Reddit): 0.4
-  * `unknown`: 0.4
-  * `llm_generated` (LLM self-reflection): 0.3
-
-* `lifecycle::`:
-  * `draft`: Page is in draft state, not yet validated.
-  * `reviewed`: Validated by a human.
-  * `verified`: Highly validated (not degraded over time).
-  * `disputed`: Contradiction or doubt flagged by a human or linter.
-  * `archived`: Outdated or deprecated; can include:
-    `superseded_by:: [[wiki/concepts/new-page]]`
-
-### Typed Relationships (`relationships::`)
-
-Adds directed semantic relationships between pages, with a type of relationship
-in parentheses. `relationships:: [[wiki/concepts/transformer-architecture]] (extends), [[wiki/concepts/lstm]] (contradicts)`
-
-Allowed relationship types:
-* `extends`: Builds on or generalizes the related page.
-* `implements`: Realizes the related page.
-* `contradicts`: Directly conflicts with or refutes the related page.
-* `derived_from`: Based on or adapted from the related page.
-* `uses`: Technical dependency.
-* `replaces`: Replaces or makes the related page obsolete.
-* `related_to`: General relationship without a specific type.
-
-### Provenance (`provenance::`)
-
-* No marks: Fact extracted directly from the source, no inference.
-* `^[inferred]`: Deduction, extrapolation, or synthesis by an LLM.
-* `^[ambiguous]`: Contradictory or ambiguous sources.
-
-Page property summary ratios: `provenance:: extracted: 0.70, inferred: 0.20, ambiguous: 0.10`
-
+  * Wrap the whole token, from its first character to its last (including any
+    prefix and digits).
+  * Already safe, do not wrap again: text in a markdown link label or URL
+    (`[bsc#1268430](https://...)`), text already in backticks or a fenced code
+    block, and heading blocks `- ## Section` (`#` followed by a space).
+  * Copy the token exactly as in the source: never delete, shorten or respace it
+    (`bsc #1268430` is wrong).
+  * Deliberate tags go only in `tags::`, written without `#`.
+  * Never write an empty `[[]]` link.
+  * Before saving a page, scan it: `grep -nE '#[^# ]' <file>`. Every hit must be
+    in one of the safe places above, otherwise wrap it in backticks. Ignore the
+    title line. Never fix a hit by removing the token.
+* Provenance markers: no mark = stated in the source; `^[inferred]` = deduction
+  or synthesis by an LLM; `^[ambiguous]` = contradictory or vague sources.
+* Assets are referenced with `![](assets/image.png)`.
+* Size: keep a page under about 300 lines; split it by sub-topic above that.
 
 ## Wiki Architecture
 
-### Structure of `_manifest.json`
+### `_manifest.json`
 
 ```json
 {
   "version": 1,
   "last_ingest": "YYYY-MM-DDTHH:MM:SS",
-  "stats": {
-    "total_sources_ingested": 0,
-    "total_pages_created": 0
-  },
+  "stats": { "total_sources_ingested": 0, "total_pages_created": 0 },
   "sources": {
     "pages/file.md": {
       "ingested_at": "YYYY-MM-DDTHH:MM:SS",
       "content_hash": "sha256:<64-char-hex>",
-      "pages_created": ["wiki/theme/page"],
+      "pages_created": ["wiki/wiki___theme___page.md"],
       "pages_updated": []
     }
   }
 }
 ```
 
-* Hash: `shasum -a 256 <file> | awk '{print $1}'`
-* Global state: mandatory recalculation:
-  * `total_sources_ingested`: `len(sources)`.
-  * `total_pages_created`: number of `.md` files created in `wiki/` excluding `_master-index.md`, `_log.md`, `_meta/*`.
-* Values are always calculated from real data on each manifest update, never
-  updated incrementally.
+* Hash: `shasum -a 256 -- "<file>" | awk '{print $1}'`
+* Stats are recalculated from real data on each update: `len(sources)` and the
+  number of `wiki___*___*.md` page files in `wiki/`, excluding the theme
+  `*___index.md` files.
 
-### Structure of `_log.md`
+### `wiki___log.md`
 
-Lines with `- YYYY-MM-DDTHH:MM:SS - [skill-name] - [action]`
-
-* Example:
+One line per **write** operation (setup, ingest, capture, web, taxonomy).
+Reads such as queries are never logged.
 
 ```md
 - ## Log
-  - [YYYY-MM-DDTHH:MM:SS] SETUP — wiki initialization
-  - [YYYY-MM-DDTHH:MM:SS] INGEST — N sources, M pages created
-  - [YYYY-MM-DDTHH:MM:SS] UPDATE — N sources modified, M pages updated
-  - [YYYY-MM-DDTHH:MM:SS] REBUILD — archive to wiki/_archive/YYYY_MM_DD/
+  - [YYYY-MM-DDTHH:MM:SS] INGEST source="pages/file.md" created=N updated=M
+  - [YYYY-MM-DDTHH:MM:SS] SETUP themes=N
 ```
+
+Verbs: `SETUP`, `INGEST`, `CAPTURE`, `RESEARCH`, `TAG_AUDIT`. Never read the whole
+log; read only its last 20 lines. When it exceeds 100 lines, move the older
+entries to `wiki/wiki___log-archive.md`.
 
 ## Skill actions
 
-| Action | References | Description |
-|--------|------------|-------------|
-| `ls-wiki-setup` | [ls-wiki-setup.md](./references/ls-wiki-setup.md) | Initializes the Logseq wiki. Creates the `wiki/` structure with `_master-index.md`, `_manifest.json`, `_log.md`, and theme subdirectories detected from `pages/`. |
-| `ls-wiki-ingest` | [ls-wiki-ingest.md](./references/ls-wiki-ingest.md) | Distills the entire Logseq vault into the wiki. Use when the user says "ingest my vault", "ingest everything", "distill my notes", "create the wiki from my notes", "ingest complete", "add this to the wiki", "process these docs", "ingest this folder". Also triggers when the user drops a file and wants it incorporated into their existing knowledge base. Also handles raw mode: "process my drafts", "promote my raw pages", or any reference to the wiki/_raw/ staging directory. Default mode: append (skip unchanged sources). Full mode: reprocess everything. |
-| `ls-wiki-query` | [ls-wiki-query.md](./references/ls-wiki-query.md) | Answers questions by searching the compiled Logseq wiki. Use this skill when the user asks a question about their knowledge base, wants to find information across their wiki, asks "what is X", "finds", "what do I know about", "find everything related to Y", or wants synthesized answers with citations from their wiki pages. Also use when the user wants to explore connections between topics in their wiki. Works from any project. Includes an index-only fast mode triggered by "quick answer", "just scan", "don't read the pages", "reply quickly", "just a preview", "without reading the pages" — returns answers from page summaries and frontmatter without reading page bodies. |
-| `ls-wiki-web` | [ls-wiki-web.md](./references/ls-wiki-web.md) | Autonomous, multi-round web research on a given topic, followed by a synthesis of the findings and their storage in a Logseq wiki as structured pages. This process is triggered when the user says "/wiki-research [topic]," "research X," "find everything about Y," or "deep dive into Z"—or whenever they request comprehensive web-based information on a subject to be saved directly into their wiki. |
-| `ls-wiki-taxonomy` | [ls-wiki-taxonomy.md](./references/ls-wiki-taxonomy.md) | Enforce consistent tagging across the Logseq wiki. Use when the user says "fix my tags", "normalize tags", "clean up tags", "tag audit", "tag taxonomy", or whenever creating/updating wiki pages. Always consult this skill before assigning tags to any wiki page. |
-| `ls-wiki-capture` | [ls-wiki-capture.md](./references/ls-wiki-capture.md) | Save the current conversation as a permanent, structured wiki note. Trigger when the user says "save this", "/wiki-capture", "capture this", "archive this conversation", "preserve this", "add this to my wiki", or wants to turn the current discussion into durable knowledge. The skill classifies the content, rewrites it as declarative knowledge (not a transcript), and deposits it into the appropriate wiki theme. |
-
+| Action | Reference | Use for |
+|--------|-----------|---------|
+| `ls-wiki-setup` | [setup](./references/ls-wiki-setup.md) | "set up my wiki": create the `wiki/` structure |
+| `ls-wiki-ingest` | [ingest](./references/ls-wiki-ingest.md) | "ingest my vault", "add this to the wiki", "process these docs"; append (default) or full mode |
+| `ls-wiki-query` | [query](./references/ls-wiki-query.md) | questions about the wiki; "quick answer" = index-only mode |
+| `ls-wiki-web` | [web](./references/ls-wiki-web.md) | "research X": web research stored as wiki pages |
+| `ls-wiki-taxonomy` | [taxonomy](./references/ls-wiki-taxonomy.md) | "fix my tags"; consult before assigning tags |
+| `ls-wiki-capture` | [capture](./references/ls-wiki-capture.md) | "save this": store the current conversation as a note |

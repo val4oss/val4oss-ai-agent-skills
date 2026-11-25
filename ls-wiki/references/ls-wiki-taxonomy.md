@@ -10,13 +10,13 @@ to a controlled vocabulary.
 
 ## Prerequisites
 
-1. Read `$VAULT/wiki/_meta/taxonomy.md` — this is the canonical tag list.
-2. Read `$VAULT/wiki/_master-index.md` to understand the wiki's scope.
-3. Read `$VAULT/wiki/_log.md` to check previous tag operations.
+1. Read `$VAULT/wiki/wiki___taxonomy.md` — this is the canonical tag list.
+2. Read `$VAULT/wiki/wiki___index.md` to understand the wiki's scope.
+3. Read the last 20 lines of `$VAULT/wiki/wiki___log.md` to check previous tag operations.
 
 ## The Taxonomy File
 
-The canonical tag vocabulary lives at `wiki/_meta/taxonomy.md`. It defines:
+The canonical tag vocabulary lives at `wiki/wiki___taxonomy.md`. It defines:
 
 - **Canonical tags** — the tags that should be used
 - **Aliases** — common alternatives that should be mapped to canonical form
@@ -28,15 +28,13 @@ The canonical tag vocabulary lives at `wiki/_meta/taxonomy.md`. It defines:
 
 ### Initial Taxonomy Creation
 
-If `$VAULT/wiki/_meta/taxonomy.md` does not exist, create it with this Logseq
+If `$VAULT/wiki/wiki___taxonomy.md` does not exist, create it with this Logseq
 format:
 
 ```
-title:: Taxonomy — Controlled Tags
-category:: meta
+title:: wiki/taxonomy
 tags:: taxonomy, wiki, meta
 summary:: Controlled tag vocabulary for the Logseq wiki.
-created:: YYYY-MM-DD
 updated:: YYYY-MM-DD
 
 - ## Rules
@@ -49,7 +47,7 @@ updated:: YYYY-MM-DD
 - ## Canonical Tags
   - | Tag | Usage |
     |---|---|
-    | index | _index.md pages |
+    | index | theme or master index pages |
     | wiki | Wiki meta pages |
     | log | Log files |
     | meta | Wiki configuration files |
@@ -73,16 +71,14 @@ commands to extract tag lines efficiently:
 ```bash
 # Extract all tags across the wiki in one pass
 grep -rn "^tags::" "$VAULT/wiki" \
-  --exclude-dir="_archive" \
-  --exclude-dir="_meta"
+  --exclude="wiki___taxonomy.md" --exclude="wiki___log*.md"
 ```
 
 Find pages missing `tags::` property:
 
 ```bash
 find "$VAULT/wiki" -type f -name "*.md" \
-  ! -path "*/_archive/*" \
-  ! -path "*/_meta/*" \
+  ! -name "wiki___taxonomy.md" ! -name "wiki___log*.md" \
   ! -exec grep -q "^tags::" {} \; -print
 ```
 
@@ -150,7 +146,7 @@ cycle to ensure consistency.
 ### Step 1: Audit and Build Migration Plan
 
 1. Execute the audit commands from Mode 1.
-2. Cross-reference all found tags against `$VAULT/wiki/_meta/taxonomy.md`.
+2. Cross-reference all found tags against `$VAULT/wiki/wiki___taxonomy.md`.
 3. For each affected page, compute the proposed new `tags::` line:
    - Map aliases to canonical tags.
    - De-duplicate tags.
@@ -183,24 +179,24 @@ accidental substrings replacement:
 # Safely replace the entire tags line on a target page
 sed -i \
   's/^tags::.*/tags:: react, web, typescript/' \
-  "$VAULT/wiki/theme/page.md"
+  "$VAULT/wiki/wiki___theme___page.md"
 ```
 
-If adding `tags::` to an untagged page that has `category::`:
+If adding `tags::` to an untagged page (insert after `title::`):
 
 ```bash
 sed -i \
-  '/^category::/a tags:: canonical-tag1, canonical-tag2' \
-  "$VAULT/wiki/theme/page.md"
+  '/^title::/a tags:: canonical-tag1, canonical-tag2' \
+  "$VAULT/wiki/wiki___theme___page.md"
 ```
 
 If new canonical tags or aliases were approved, append them to the
-appropriate sections in `$VAULT/wiki/_meta/taxonomy.md`.
+appropriate sections in `$VAULT/wiki/wiki___taxonomy.md`.
 
 ### Step 4: Verify and Log
 
 Verify modified pages retain valid Logseq properties (single line, no YAML
-delimiters). Append operation summary to `$VAULT/wiki/_log.md`:
+delimiters). Append operation summary to `$VAULT/wiki/wiki___log.md`:
 
 ```
 - [TIMESTAMP] TAG_NORMALIZE tags_renamed=N pages_modified=M new_tags_added=P
@@ -210,7 +206,7 @@ delimiters). Append operation summary to `$VAULT/wiki/_log.md`:
 
 When you are creating a wiki page and need to choose tags:
 
-1. Read `$VAULT/wiki/_meta/taxonomy.md`.
+1. Read `$VAULT/wiki/wiki___taxonomy.md`.
 2. Select up to 5 tags that best describe the page:
    - 1-2 **domain tags** (what subject area)
    - 1 **type tag** (what kind of thing)
@@ -227,14 +223,14 @@ When adding a tag to the controlled vocabulary:
 1. Check if an existing tag already covers the concept (suggest it first).
 2. If genuinely new, determine the appropriate section (Domain, Type,
    Project).
-3. Add it to `$VAULT/wiki/_meta/taxonomy.md` with:
+3. Add it to `$VAULT/wiki/wiki___taxonomy.md` with:
    - The canonical tag name
    - Purpose and usage description
    - Any aliases to redirect
 
 ## After Any Tag Operation
 
-Append to `$VAULT/wiki/_log.md`:
+Append to `$VAULT/wiki/wiki___log.md`:
 
 ```
 - [TIMESTAMP] TAG_AUDIT tags_normalized=N unknown_tags=M pages_modified=P
