@@ -2,11 +2,12 @@
 
 Personal AI agent skills
 
+## Release
+
+Call `./release.sh` to release all or one skill sources.
+
 ## Index
 
-* [v4o-commit](./v4o-commit)
-  * Create or update commits according to the actual changes, following
-    conventions.
 * [logseq-wiki](./ls-wiki)
   * Creates and manages a wiki knowledge base using Logseq architecture.
   * Setting up the wiki based on the VAULT:
@@ -18,9 +19,15 @@ Personal AI agent skills
     /ls-wiki web search all infos on the systemd-oomd project
     /ls-wiki query what do we know about systemd-oomd
     ```
-* [shell-scripting](./shell-scripting)
-  * Expert in Shell scripting with deep knowledge of shell programming and
-    Linux system.
 * [packaging](./packaging)
   * Manage RPM packaging source tree, resolves build failures, and creates,
     manages, backports, or resolves conflicted patches.
+* [rust-guide](./rust-guide)
+  * Rules for writing rust code
+  * Cloned from [leonardomso/rust-skills](https://github.com/leonardomso/rust-skills)
+* [shell-scripting](./shell-scripting)
+  * Expert in Shell scripting with deep knowledge of shell programming and
+    Linux system.
+* [v4o-commit](./v4o-commit)
+  * Create or update commits according to the actual changes, following
+    conventions.
